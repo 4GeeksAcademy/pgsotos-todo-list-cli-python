@@ -3,17 +3,22 @@
 import os
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from unittest import mock
 
 import app
 
 
 class TodoTests(unittest.TestCase):
     def setUp(self):
+        self.original_file = app.TODOS_FILE
         self.directory = tempfile.TemporaryDirectory()
         app.TODOS_FILE = os.path.join(self.directory.name, "todos.csv")
         app.todos.clear()
 
     def tearDown(self):
+        app.TODOS_FILE = self.original_file
         self.directory.cleanup()
         app.todos.clear()
 
@@ -59,13 +64,45 @@ class TodoTests(unittest.TestCase):
     def test_print_list_shows_positions(self):
         app.add_one_task("first")
         app.add_one_task("second")
-        from io import StringIO
-        from contextlib import redirect_stdout
-
         buffer = StringIO()
         with redirect_stdout(buffer):
             app.print_list()
         self.assertEqual(buffer.getvalue(), "1. first\n2. second\n")
+
+    def test_title_with_newline_roundtrip(self):
+        app.add_one_task("line one\nline two")
+        app.save_todos()
+        app.todos.clear()
+        app.load_todos()
+        self.assertEqual(app.todos, ["line one\nline two"])
+
+    def test_load_keeps_rows_with_extra_commas_and_strips(self):
+        with open(app.TODOS_FILE, "w", encoding="utf-8") as file:
+            file.write("a,b\n\n  spaced  \n")
+        self.assertEqual(app.load_todos(), 2)
+        self.assertEqual(app.todos, ["a,b", "spaced"])
+
+    def test_load_unreadable_file_keeps_current_list(self):
+        app.add_one_task("keep me")
+        with open(app.TODOS_FILE, "wb") as file:
+            file.write(b"\xff\xfe\x00")
+        self.assertIsNone(app.load_todos())
+        self.assertEqual(app.todos, ["keep me"])
+
+    def test_main_saves_on_eof_at_prompt(self):
+        with mock.patch("builtins.input", side_effect=["1", EOFError]):
+            with redirect_stdout(StringIO()):
+                app.main()
+        self.assertEqual(app.load_todos(), 0)
+
+    def test_main_add_save_and_exit(self):
+        answers = ["1", "first", "1", "second", "3", "1", "6"]
+        with mock.patch("builtins.input", side_effect=answers):
+            with redirect_stdout(StringIO()):
+                app.main()
+        app.todos.clear()
+        app.load_todos()
+        self.assertEqual(app.todos, ["second"])
 
 
 if __name__ == "__main__":

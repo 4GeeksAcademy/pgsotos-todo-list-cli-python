@@ -46,14 +46,22 @@ def load_todos():
     """Replace the in-memory list with the tasks stored in todos.csv.
 
     Returns the number of tasks loaded. A missing file means an empty list.
+    Returns None, leaving the current list untouched, if the file cannot be read.
     """
-    todos.clear()
     if not os.path.exists(TODOS_FILE):
+        todos.clear()
         return 0
-    with open(TODOS_FILE, "r", newline="", encoding="utf-8") as file:
-        for row in csv.reader(file):
-            if row and row[0].strip():
-                todos.append(row[0])
+    loaded = []
+    try:
+        with open(TODOS_FILE, "r", newline="", encoding="utf-8") as file:
+            for row in csv.reader(file):
+                # A row with extra commas is kept whole instead of dropping columns.
+                title = ",".join(row).strip()
+                if title:
+                    loaded.append(title)
+    except (OSError, UnicodeDecodeError, csv.Error):
+        return None
+    todos[:] = loaded
     return len(todos)
 
 
@@ -65,11 +73,17 @@ def ask_number(prompt):
         return None
 
 
-def main():
-    """Run the interactive menu until the user exits."""
+def report_load():
+    """Load todos.csv and tell the user what happened."""
     count = load_todos()
-    print(f"Loaded {count} task(s) from {TODOS_FILE}.")
+    if count is None:
+        print(f"Could not read {TODOS_FILE}. Keeping the current list.")
+    else:
+        print(f"Loaded {count} task(s) from {TODOS_FILE}.")
 
+
+def run_menu():
+    """Show the menu and handle options until the user chooses to exit."""
     while True:
         print("\nTO-DO LIST")
         print("1. Add task")
@@ -79,10 +93,7 @@ def main():
         print("5. Load tasks")
         print("6. Exit")
 
-        try:
-            option = input("Choose an option: ").strip()
-        except EOFError:
-            option = "6"
+        option = input("Choose an option: ").strip()
 
         if option == "1":
             if add_one_task(input("Task title: ")):
@@ -104,13 +115,23 @@ def main():
             save_todos()
             print(f"Saved {len(todos)} task(s) to {TODOS_FILE}.")
         elif option == "5":
-            print(f"Loaded {load_todos()} task(s) from {TODOS_FILE}.")
+            print(f"Replacing {len(todos)} in-memory task(s) with the saved file.")
+            report_load()
         elif option == "6":
-            save_todos()
-            print(f"Saved {len(todos)} task(s). Goodbye.")
-            break
+            return
         else:
             print("Invalid option. Choose 1 to 6.")
+
+
+def main():
+    """Load saved tasks, run the menu, and save on exit (also on Ctrl+D or Ctrl+C)."""
+    report_load()
+    try:
+        run_menu()
+    except (EOFError, KeyboardInterrupt):
+        print()
+    save_todos()
+    print(f"Saved {len(todos)} task(s). Goodbye.")
 
 
 if __name__ == "__main__":

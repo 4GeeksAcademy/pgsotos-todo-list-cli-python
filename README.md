@@ -1,59 +1,29 @@
-# Python Hello
+# To-Do List CLI (Python)
 
-The most basic boilerplate to start a Python project at 4Geeks: start your very first Python project from scratch.
+Terminal to-do list for operations coordinators. Add tasks, list them with numeric positions, delete by position, and keep them in `todos.csv` between sessions. Standard library only.
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/4GeeksAcademy/python-hello)
-
-## Getting started
-
-### Option 1: Codespaces or Dev Container (recommended)
-
-Open this repository in GitHub Codespaces (or in VS Code with the Dev Containers extension). Everything is installed for you automatically:
-
-- Python 3.15
-- [uv](https://docs.astral.sh/uv/), the package and project manager
-- The 4Geeks Student extension and the Python extensions for VS Code
-
-### Option 2: Local setup
-
-Make sure you have Python 3.15 or newer installed. We strongly recommend [installing uv](https://docs.astral.sh/uv/getting-started/installation/), which can also install Python for you. Then run:
+## Run
 
 ```bash
-$ uv sync
+python3 app.py   # interactive menu
+python3 test.py  # unit tests
 ```
 
-## What to do next?
+Requires Python 3.10 or newer.
 
-Open the `main.py` file and start writing your code.
+## Menu
 
-Execute your code by typing the following command on your terminal:
+| Option | Action |
+|---|---|
+| 1 | Add a task by title (blank titles are rejected) |
+| 2 | Show tasks with positions (`1. title`) |
+| 3 | Delete a task by position (invalid positions are reported) |
+| 4 | Save to `todos.csv` |
+| 5 | Reload from `todos.csv` |
+| 6 | Exit (saves automatically) |
 
-```bash
-$ uv run main.py
-```
+Tasks are loaded from `todos.csv` at startup. A missing file means an empty list. Editing tasks is out of scope: delete and add again.
 
-You can create and include as many Python files (a.k.a. modules) as you want using `import` statements.
+## Functions (`app.py`)
 
-### Installing packages
-
-```bash
-$ uv add requests
-```
-
-This adds the package to `pyproject.toml` and `uv.lock`, so anyone who clones your project gets the same versions with `uv sync`.
-
-## Alternative: using pip
-
-If you prefer not to use uv, you can work with the standard `venv` and `pip` tools:
-
-```bash
-$ python3 -m venv .venv
-$ source .venv/bin/activate      # On Windows: .venv\Scripts\activate
-$ python3 main.py
-```
-
-To install a package, run `pip install requests`, and remember to add it to the `dependencies` list in `pyproject.toml` so your project keeps track of it.
-
-### Contributors
-
-This template was built as part of the [4Geeks Python Resources](https://4geeks.com/technology/python) for learning at [4Geeks.com](https://4geeks.com) by [Alejandro Sanchez](https://twitter.com/alesanchezr) and [many other contributors](https://github.com/4GeeksAcademy/python-hello/graphs/contributors).
+`add_one_task(title)`, `print_list()`, `delete_task(number_to_delete)`, `save_todos()`, `load_todos()`.

@@ -1,7 +1,7 @@
 [project]
-name = "python-hello"
+name = "todo-list-cli-python"
 version = "0.1.0"
-description = "4Geeks Academy Python starter template"
+description = "Command-line to-do list with CSV persistence"
 readme = "README.md"
-requires-python = ">=3.15"
+requires-python = ">=3.10"
 dependencies = []
